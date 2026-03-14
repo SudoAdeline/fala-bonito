@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Fala Bonito - Portuguese Trainer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --green: #009739;
+  --yellow: #FEDD00;
+  --blue: #012169;
+  --warm-white: #FFF8F0;
+  --coral: #FF6B6B;
+  --sunset: #FF8E53;
+  --tropical: #00B4D8;
+  --sand: #F4E8D1;
+  --dark: #1A1A2E;
+  --card-bg: #FFFFFF;
+  --success: #2ECC71;
+  --accent-gradient: linear-gradient(135deg, #FF6B6B, #FF8E53, #FEDD00);
+  --brazil-gradient: linear-gradient(135deg, #009739, #00B4D8, #012169);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--warm-white);
+  color: var(--dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== NAV ===== */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: white;
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+  z-index: 100;
+  border-top: 2px solid var(--yellow);
+}
+
+.nav-item {
+  display: flex; flex-direction: column; align-items: center;
+  font-size: 10px; font-weight: 700; color: #999;
+  cursor: pointer; padding: 4px 12px; border-radius: 12px;
+  transition: all 0.2s;
+}
+.nav-item.active { color: var(--green); }
+.nav-item.active .nav-icon { transform: scale(1.15); }
+.nav-icon { font-size: 24px; margin-bottom: 2px; transition: transform 0.2s; }
+
+/* ===== PAGES ===== */
+.page { display: none; padding: 20px 16px 100px; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== HEADER ===== */
+.page-header {
+  text-align: center; margin-bottom: 24px; padding-top: 10px;
+}
+.page-header h1 {
+  font-size: 28px; font-weight: 900;
+  background: var(--brazil-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.page-header p { color: #888; font-size: 13px; margin-top: 4px; font-weight: 600; }
+
+/* ===== HOME ===== */
+.hero {
+  background: var(--brazil-gradient);
+  border-radius: 24px; padding: 28px 20px; color: white; text-align: center;
+  margin-bottom: 24px; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -50%; right: -30%;
+  width: 200px; height: 200px; background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+}
+.hero h1 { font-size: 32px; font-weight: 900; margin-bottom: 4px; }
+.hero .subtitle { font-size: 15px; opacity: 0.9; font-weight: 600; }
+.hero .emoji-row { font-size: 28px; margin-top: 12px; }
+
+.streak-bar {
+  background: white; border-radius: 16px; padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06); margin-bottom: 20px;
+}
+.streak-info { display: flex; align-items: center; gap: 10px; }
+.streak-fire { font-size: 28px; }
+.streak-text { font-weight: 800; font-size: 18px; }
+.streak-label { font-size: 11px; color: #999; font-weight: 600; }
+.streak-days { display: flex; gap: 4px; }
+.streak-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #E8E8E8; transition: background 0.3s;
+}
+.streak-dot.done { background: var(--green); }
+
+.section-title {
+  font-size: 18px; font-weight: 800; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.quick-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
+}
+.quick-card {
+  background: white; border-radius: 16px; padding: 18px 14px;
+  text-align: center; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+  transition: all 0.2s; border: 2px solid transparent;
+}
+.quick-card:active { transform: scale(0.97); }
+.quick-card:hover { border-color: var(--yellow); }
+.quick-card .qc-icon { font-size: 32px; margin-bottom: 8px; }
+.quick-card .qc-title { font-weight: 800; font-size: 14px; }
+.quick-card .qc-sub { font-size: 11px; color: #999; font-weight: 600; }
+
+.daily-phrase {
+  background: linear-gradient(135deg, #FEDD00, #FF8E53);
+  border-radius: 20px; padding: 22px; margin-bottom: 24px;
+  color: var(--dark); position: relative;
+}
+.daily-phrase .label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+.daily-phrase .phrase-pt { font-size: 22px; font-weight: 900; margin: 8px 0 4px; }
+.daily-phrase .phrase-en { font-size: 14px; font-weight: 600; opacity: 0.7; }
+.daily-phrase .phrase-note { font-size: 12px; font-weight: 600; margin-top: 8px; font-style: italic; opacity: 0.8; }
+.play-btn {
+  position: absolute; top: 18px; right: 18px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(0,0,0,0.15); border: none; color: white;
+  font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+
+/* ===== PHRASES ===== */
+.category-tabs {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.category-tabs::-webkit-scrollbar { display: none; }
+.cat-tab {
+  flex-shrink: 0; padding: 8px 16px; border-radius: 20px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  background: white; color: #666; border: 2px solid #E8E8E8;
+  transition: all 0.2s;
+}
+.cat-tab.active { background: var(--green); color: white; border-color: var(--green); }
+
+.phrase-card {
+  background: white; border-radius: 16px; padding: 16px;
+  margin-bottom: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+  cursor: pointer; transition: all 0.2s;
+}
+.phrase-card:active { transform: scale(0.98); }
+.phrase-pt { font-size: 17px; font-weight: 800; color: var(--green); margin-bottom: 4px; }
+.phrase-en { font-size: 13px; color: #888; font-weight: 600; }
+.phrase-context { font-size: 11px; color: var(--sunset); font-weight: 700; margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+.phrase-expanded {
+  display: none; margin-top: 12px; padding-top: 12px;
+  border-top: 2px dashed #E8E8E8;
+}
+.phrase-expanded.show { display: block; }
+.phrase-example { font-size: 13px; margin-bottom: 6px; }
+.phrase-example em { color: var(--blue); font-weight: 700; font-style: normal; }
+.phrase-tip { font-size: 12px; color: #888; background: var(--sand); padding: 8px 12px; border-radius: 10px; margin-top: 8px; }
+.mastered-btn {
+  margin-top: 10px; padding: 8px 16px; border: none; border-radius: 10px;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s;
+}
+.mastered-btn.not-mastered { background: #E8F5E9; color: var(--green); }
+.mastered-btn.is-mastered { background: var(--green); color: white; }
+
+/* ===== VERBS ===== */
+.verb-selector {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.verb-chip {
+  padding: 6px 14px; border-radius: 14px; font-size: 13px;
+  font-weight: 700; cursor: pointer; background: white;
+  border: 2px solid #E8E8E8; transition: all 0.2s;
+}
+.verb-chip.active { background: var(--blue); color: white; border-color: var(--blue); }
+
+.tense-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 12px;
+  scrollbar-width: none;
+}
+.tense-tabs::-webkit-scrollbar { display: none; }
+.tense-tab {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 12px;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  background: #F0F0F0; color: #666; transition: all 0.2s;
+}
+.tense-tab.active { background: var(--sunset); color: white; }
+
+.conj-table {
+  background: white; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.05); margin-bottom: 16px;
+}
+.conj-row {
+  display: flex; justify-content: space-between; padding: 12px 16px;
+  border-bottom: 1px solid #F4F4F4; align-items: center;
+}
+.conj-row:last-child { border-bottom: none; }
+.conj-pronoun { font-weight: 700; color: #888; font-size: 14px; }
+.conj-form { font-weight: 800; font-size: 15px; color: var(--dark); }
+.conj-form .highlight { color: var(--coral); }
+
+.verb-usage {
+  background: linear-gradient(135deg, var(--sand), #FFF);
+  border-radius: 16px; padding: 16px; margin-top: 16px;
+}
+.verb-usage h3 { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+.verb-usage p { font-size: 13px; margin-bottom: 6px; line-height: 1.5; }
+.verb-usage em { color: var(--green); font-weight: 800; font-style: normal; }
+
+/* ===== VOCAB ===== */
+.vocab-theme-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;
+}
+.vocab-theme-card {
+  background: white; border-radius: 14px; padding: 14px;
+  text-align: center; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  transition: all 0.2s; border: 2px solid transparent;
+}
+.vocab-theme-card.active { border-color: var(--tropical); background: #E8F8FC; }
+.vocab-theme-card .vt-icon { font-size: 28px; margin-bottom: 6px; }
+.vocab-theme-card .vt-name { font-weight: 800; font-size: 13px; }
+.vocab-theme-card .vt-count { font-size: 11px; color: #999; font-weight: 600; }
+
+.vocab-list { display: flex; flex-direction: column; gap: 10px; }
+.vocab-item {
+  background: white; border-radius: 14px; padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer;
+  transition: all 0.2s;
+}
+.vocab-item:active { transform: scale(0.98); }
+.vocab-word { font-size: 17px; font-weight: 800; color: var(--blue); }
+.vocab-trans { font-size: 13px; color: #888; font-weight: 600; margin-top: 2px; }
+.vocab-extra { display: none; margin-top: 10px; padding-top: 10px; border-top: 2px dashed #E8E8E8; }
+.vocab-extra.show { display: block; }
+.vocab-example { font-size: 13px; color: #555; line-height: 1.5; }
+.vocab-example strong { color: var(--green); }
+
+/* ===== PRACTICE ===== */
+.practice-modes {
+  display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;
+}
+.practice-mode-card {
+  background: white; border-radius: 16px; padding: 18px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.05); cursor: pointer;
+  display: flex; align-items: center; gap: 14px; transition: all 0.2s;
+}
+.practice-mode-card:active { transform: scale(0.98); }
+.pm-icon { font-size: 36px; }
+.pm-info { flex: 1; }
+.pm-title { font-weight: 800; font-size: 16px; }
+.pm-desc { font-size: 12px; color: #888; font-weight: 600; }
+.pm-arrow { font-size: 20px; color: #CCC; }
+
+/* Quiz Area */
+.quiz-area { display: none; }
+.quiz-area.active { display: block; }
+.quiz-progress {
+  display: flex; gap: 4px; margin-bottom: 20px;
+}
+.quiz-dot {
+  flex: 1; height: 4px; border-radius: 2px; background: #E8E8E8;
+  transition: background 0.3s;
+}
+.quiz-dot.done { background: var(--green); }
+.quiz-dot.current { background: var(--yellow); }
+.quiz-dot.wrong { background: var(--coral); }
+
+.quiz-card {
+  background: white; border-radius: 20px; padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center;
+  margin-bottom: 16px;
+}
+.quiz-type { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 800; color: var(--tropical); margin-bottom: 12px; }
+.quiz-prompt { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+.quiz-hint { font-size: 13px; color: #888; font-weight: 600; }
+
+.quiz-options {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.quiz-option {
+  padding: 14px 18px; border-radius: 14px; background: white;
+  border: 2px solid #E8E8E8; font-size: 15px; font-weight: 700;
+  cursor: pointer; text-align: left; transition: all 0.2s;
+}
+.quiz-option:active { transform: scale(0.98); }
+.quiz-option.correct { border-color: var(--success); background: #E8F5E9; color: var(--green); }
+.quiz-option.wrong { border-color: var(--coral); background: #FFE8E8; color: var(--coral); }
+.quiz-option.disabled { pointer-events: none; opacity: 0.6; }
+
+.quiz-input-area {
+  margin-bottom: 16px;
+}
+.quiz-input {
+  width: 100%; padding: 14px 18px; border-radius: 14px;
+  border: 2px solid #E8E8E8; font-size: 16px; font-family: 'Nunito', sans-serif;
+  font-weight: 700; outline: none; transition: border-color 0.2s;
+}
+.quiz-input:focus { border-color: var(--tropical); }
+.quiz-submit-btn {
+  width: 100%; padding: 14px; border-radius: 14px; border: none;
+  background: var(--brazil-gradient); color: white; font-size: 16px;
+  font-weight: 800; cursor: pointer; margin-top: 10px; font-family: 'Nunito', sans-serif;
+}
+.quiz-feedback {
+  padding: 14px; border-radius: 14px; margin-top: 12px;
+  font-weight: 700; font-size: 14px; display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct-fb { background: #E8F5E9; color: var(--green); }
+.quiz-feedback.wrong-fb { background: #FFE8E8; color: var(--coral); }
+
+.quiz-next-btn {
+  width: 100%; padding: 14px; border-radius: 14px; border: none;
+  background: var(--green); color: white; font-size: 16px;
+  font-weight: 800; cursor: pointer; margin-top: 12px; display: none;
+  font-family: 'Nunito', sans-serif;
+}
+.quiz-next-btn.show { display: block; }
+
+.quiz-result {
+  text-align: center; padding: 30px 20px;
+}
+.result-emoji { font-size: 64px; margin-bottom: 16px; }
+.result-title { font-size: 24px; font-weight: 900; margin-bottom: 8px; }
+.result-score { font-size: 42px; font-weight: 900; color: var(--green); }
+.result-msg { font-size: 14px; color: #888; margin-top: 8px; font-weight: 600; }
+.result-btn {
+  margin-top: 20px; padding: 14px 28px; border-radius: 14px; border: none;
+  background: var(--brazil-gradient); color: white; font-size: 16px;
+  font-weight: 800; cursor: pointer; font-family: 'Nunito', sans-serif;
+}
+
+/* ===== CONVERSATIONS ===== */
+.convo-card {
+  background: white; border-radius: 16px; padding: 16px;
+  margin-bottom: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+  cursor: pointer; transition: all 0.2s;
+}
+.convo-card:active { transform: scale(0.98); }
+.convo-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.convo-icon { font-size: 28px; }
+.convo-title { font-weight: 800; font-size: 15px; }
+.convo-level { font-size: 11px; color: var(--sunset); font-weight: 700; }
+.convo-preview { font-size: 13px; color: #888; font-weight: 600; }
+
+.convo-dialog {
+  display: none; flex-direction: column; gap: 12px; margin-top: 12px;
+}
+.convo-dialog.show { display: flex; }
+.dialog-line {
+  max-width: 85%; padding: 12px 16px; border-radius: 16px;
+  font-size: 14px; line-height: 1.5;
+}
+.dialog-line.speaker-a { background: #E8F5E9; align-self: flex-start; border-bottom-left-radius: 4px; }
+.dialog-line.speaker-b { background: #E3F2FD; align-self: flex-end; border-bottom-right-radius: 4px; }
+.dialog-speaker { font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.dialog-speaker.a { color: var(--green); }
+.dialog-speaker.b { color: var(--blue); }
+.dialog-text { font-weight: 600; }
+.dialog-translation { font-size: 12px; color: #999; margin-top: 4px; cursor: pointer; }
+.dialog-translation.hidden { color: var(--tropical); font-weight: 700; }
+
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 12px; border: none;
+  background: #F0F0F0; color: #666; font-size: 13px; font-weight: 700;
+  cursor: pointer; margin-bottom: 16px; font-family: 'Nunito', sans-serif;
+}
+
+/* ===== PROGRESS ===== */
+.progress-card {
+  background: white; border-radius: 16px; padding: 18px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.05); margin-bottom: 14px;
+}
+.prog-label { font-size: 13px; font-weight: 700; color: #888; margin-bottom: 6px; }
+.prog-bar { height: 10px; background: #E8E8E8; border-radius: 5px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 5px; transition: width 0.5s ease; }
+.prog-fill.green { background: var(--green); }
+.prog-fill.blue { background: var(--tropical); }
+.prog-fill.orange { background: var(--sunset); }
+.prog-stat { font-size: 22px; font-weight: 900; margin-top: 6px; }
+
+.motivational {
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+  border-radius: 16px; padding: 20px; color: white; text-align: center;
+  margin-top: 16px;
+}
+.motivational .quote { font-size: 16px; font-weight: 800; font-style: italic; }
+.motivational .author { font-size: 12px; margin-top: 8px; opacity: 0.8; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 0; }
+
+/* ===== RESPONSIVE ===== */
+@media (min-width: 480px) {
+  .page { max-width: 480px; margin: 0 auto; }
+  .bottom-nav { justify-content: center; gap: 40px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== HOME ========== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>Fala Bonito!</h1>
+    <div class="subtitle">Seu treino diario de portugues</div>
+    <div class="emoji-row">🇧🇷 🌴 ☀️ 🥁</div>
+  </div>
+
+  <div class="streak-bar">
+    <div class="streak-info">
+      <span class="streak-fire">🔥</span>
+      <div>
+        <div class="streak-text" id="streak-count">0</div>
+        <div class="streak-label">dia(s) seguidos</div>
+      </div>
+    </div>
+    <div class="streak-days" id="streak-dots"></div>
+  </div>
+
+  <div class="daily-phrase" id="daily-phrase-box">
+    <div class="label">Frase do Dia</div>
+    <div class="phrase-pt" id="daily-pt"></div>
+    <div class="phrase-en" id="daily-en"></div>
+    <div class="phrase-note" id="daily-note"></div>
+  </div>
+
+  <div class="section-title">⚡ Treino Rapido</div>
+  <div class="quick-grid">
+    <div class="quick-card" onclick="switchPage('phrases')">
+      <div class="qc-icon">💬</div>
+      <div class="qc-title">Frases</div>
+      <div class="qc-sub">Expressoes do dia a dia</div>
+    </div>
+    <div class="quick-card" onclick="switchPage('verbs')">
+      <div class="qc-icon">📝</div>
+      <div class="qc-title">Verbos</div>
+      <div class="qc-sub">Conjugacao essencial</div>
+    </div>
+    <div class="quick-card" onclick="switchPage('vocab')">
+      <div class="qc-icon">📚</div>
+      <div class="qc-title">Vocabulario</div>
+      <div class="qc-sub">Palavras por tema</div>
+    </div>
+    <div class="quick-card" onclick="switchPage('practice')">
+      <div class="qc-icon">🎯</div>
+      <div class="qc-title">Praticar</div>
+      <div class="qc-sub">Quiz & conversas</div>
+    </div>
+  </div>
+
+  <div class="section-title">📈 Seu Progresso</div>
+  <div class="progress-card">
+    <div class="prog-label">Frases dominadas</div>
+    <div class="prog-bar"><div class="prog-fill green" id="prog-phrases" style="width:0%"></div></div>
+    <div class="prog-stat" id="prog-phrases-text">0%</div>
+  </div>
+  <div class="progress-card">
+    <div class="prog-label">Acertos no quiz</div>
+    <div class="prog-bar"><div class="prog-fill blue" id="prog-quiz" style="width:0%"></div></div>
+    <div class="prog-stat" id="prog-quiz-text">0%</div>
+  </div>
+
+  <div class="motivational">
+    <div class="quote" id="motiv-quote"></div>
+    <div class="author" id="motiv-author"></div>
+  </div>
+</div>
+
+<!-- ========== PHRASES ========== -->
+<div class="page" id="page-phrases">
+  <div class="page-header">
+    <h1>💬 Frases Essenciais</h1>
+    <p>Toque para expandir e aprender mais</p>
+  </div>
+  <div class="category-tabs" id="phrase-tabs"></div>
+  <div id="phrase-list"></div>
+</div>
+
+<!-- ========== VERBS ========== -->
+<div class="page" id="page-verbs">
+  <div class="page-header">
+    <h1>📝 Conjugacao</h1>
+    <p>Os verbos mais usados do portugues</p>
+  </div>
+  <div class="verb-selector" id="verb-selector"></div>
+  <div class="tense-tabs" id="tense-tabs"></div>
+  <div id="conj-display"></div>
+</div>
+
+<!-- ========== VOCAB ========== -->
+<div class="page" id="page-vocab">
+  <div class="page-header">
+    <h1>📚 Vocabulario</h1>
+    <p>Palavras organizadas por tema</p>
+  </div>
+  <div class="vocab-theme-grid" id="vocab-themes"></div>
+  <div class="vocab-list" id="vocab-list"></div>
+</div>
+
+<!-- ========== PRACTICE ========== -->
+<div class="page" id="page-practice">
+  <div class="page-header">
+    <h1>🎯 Praticar</h1>
+    <p>Teste o que voce aprendeu</p>
+  </div>
+
+  <div id="practice-menu">
+    <div class="practice-modes">
+      <div class="practice-mode-card" onclick="startQuiz('translate')">
+        <div class="pm-icon">🔄</div>
+        <div class="pm-info">
+          <div class="pm-title">Traducao</div>
+          <div class="pm-desc">Traduza frases e palavras</div>
+        </div>
+        <div class="pm-arrow">›</div>
+      </div>
+      <div class="practice-mode-card" onclick="startQuiz('conjugate')">
+        <div class="pm-icon">🔧</div>
+        <div class="pm-info">
+          <div class="pm-title">Conjugacao</div>
+          <div class="pm-desc">Conjugue os verbos corretamente</div>
+        </div>
+        <div class="pm-arrow">›</div>
+      </div>
+      <div class="practice-mode-card" onclick="startQuiz('fillblank')">
+        <div class="pm-icon">✏️</div>
+        <div class="pm-info">
+          <div class="pm-title">Complete a frase</div>
+          <div class="pm-desc">Preencha com a palavra certa</div>
+        </div>
+        <div class="pm-arrow">›</div>
+      </div>
+      <div class="practice-mode-card" onclick="showConversations()">
+        <div class="pm-icon">🗣️</div>
+        <div class="pm-info">
+          <div class="pm-title">Conversas</div>
+          <div class="pm-desc">Dialogos do cotidiano</div>
+        </div>
+        <div class="pm-arrow">›</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-area" id="quiz-area">
+    <button class="back-btn" onclick="exitQuiz()">← Voltar</button>
+    <div class="quiz-progress" id="quiz-progress"></div>
+    <div id="quiz-content"></div>
+  </div>
+
+  <div id="convo-area" style="display:none">
+    <button class="back-btn" onclick="exitConvo()">← Voltar</button>
+    <div id="convo-list"></div>
+  </div>
+</div>
+
+<!-- ========== NAV ========== -->
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="switchPage('home')">
+    <span class="nav-icon">🏠</span> Inicio
+  </div>
+  <div class="nav-item" onclick="switchPage('phrases')">
+    <span class="nav-icon">💬</span> Frases
+  </div>
+  <div class="nav-item" onclick="switchPage('verbs')">
+    <span class="nav-icon">📝</span> Verbos
+  </div>
+  <div class="nav-item" onclick="switchPage('vocab')">
+    <span class="nav-icon">📚</span> Vocab
+  </div>
+  <div class="nav-item" onclick="switchPage('practice')">
+    <span class="nav-icon">🎯</span> Praticar
+  </div>
+</nav>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const PHRASES = {
+  "Cumprimentos & Social": [
+    { pt: "E ai, tudo bem?", en: "Hey, everything good?", ctx: "Informal greeting, very common in Rio", ex: "E ai, tudo bem? — Tudo otimo, e voce?", tip: "Way more common than 'como vai?' in casual settings" },
+    { pt: "Fala, mano!", en: "What's up, bro!", ctx: "Super casual, between friends", ex: "Fala, mano! Quanto tempo!", tip: "'Mano' is short for 'irmao' (brother), used between friends" },
+    { pt: "Prazer em te conhecer", en: "Nice to meet you", ctx: "First time meeting someone", ex: "Oi, eu sou a Thembe. Prazer em te conhecer!", tip: "More natural than 'muito prazer' in casual contexts" },
+    { pt: "Faz tempo que a gente nao se ve!", en: "It's been a while since we've seen each other!", ctx: "Reconnecting with someone", ex: "Nossa, faz tempo que a gente nao se ve! Como voce ta?", tip: "'A gente' = 'nos' in spoken Brazilian Portuguese" },
+    { pt: "Fica a vontade!", en: "Make yourself at home!", ctx: "Welcoming someone", ex: "Entra! Fica a vontade, ta em casa.", tip: "Essential when visiting Brazilian families" },
+    { pt: "To chegando!", en: "I'm on my way!", ctx: "Classic Brazilian — could mean 5 min or 1 hour", ex: "Ja to chegando, espera so mais um pouquinho!", tip: "Brazilians are famously flexible with time" },
+    { pt: "Deixa eu te apresentar", en: "Let me introduce you", ctx: "Introducing someone at a gathering", ex: "Deixa eu te apresentar minha sogra.", tip: "Great for family gatherings with your fiance's family" },
+    { pt: "Manda um abraco pra ela", en: "Send her a hug (say hi for me)", ctx: "Ending a conversation about someone", ex: "Legal! Manda um abraco pra ela, ta?", tip: "Brazilians always send hugs through others" },
+    { pt: "Foi mal!", en: "My bad!", ctx: "Quick apology", ex: "Foi mal, nao vi sua mensagem!", tip: "Very casual — use 'desculpa' for more formal" },
+    { pt: "Que saudade!", en: "I missed you/this so much!", ctx: "Expressing longing", ex: "Que saudade de voce! Que saudade do Brasil!", tip: "Saudade is uniquely Portuguese — there's no exact English translation" },
+  ],
+  "Opiniao & Conversa": [
+    { pt: "Acho que sim / Acho que nao", en: "I think so / I don't think so", ctx: "Expressing opinion softly", ex: "Voce acha que vai chover? — Acho que sim.", tip: "'Achar' is THE verb for opinions in Portuguese" },
+    { pt: "Na minha opiniao...", en: "In my opinion...", ctx: "Stating your view", ex: "Na minha opiniao, essa musica e incrivel.", tip: "Good for joining family debates!" },
+    { pt: "Concordo totalmente", en: "I totally agree", ctx: "Agreeing with someone", ex: "A comida dela e a melhor, ne? — Concordo totalmente!", tip: "Shows engagement in conversation" },
+    { pt: "Nao sei nao, viu", en: "I'm not so sure about that", ctx: "Polite disagreement", ex: "Nao sei nao, viu. Acho que tem um jeito melhor.", tip: "The 'viu' softens it — very carioca" },
+    { pt: "Tipo assim...", en: "Like, you know...", ctx: "Filler phrase while thinking", ex: "Entao, tipo assim, eu queria falar uma coisa...", tip: "Everyone uses this — it's the Brazilian 'like'" },
+    { pt: "Serio? Jura?", en: "Really? Seriously?", ctx: "Showing surprise", ex: "Ela ta gravida! — Serio? Jura? Que legal!", tip: "Stack them for extra emphasis" },
+    { pt: "Entao, e o seguinte...", en: "So, here's the thing...", ctx: "Starting to explain something", ex: "Entao, e o seguinte: a gente precisa sair cedo.", tip: "Great way to start explaining a plan" },
+    { pt: "Sei la", en: "I dunno", ctx: "Very casual 'I don't know'", ex: "O que voce quer comer? — Sei la, tanto faz.", tip: "Use with 'tanto faz' (whatever) for max carioca vibes" },
+    { pt: "Pois e, ne?", en: "Yeah, right? / Exactly", ctx: "Agreement/acknowledgment", ex: "O transito ta horrivel. — Pois e, ne?", tip: "The most versatile filler in Brazilian Portuguese" },
+    { pt: "Deixa eu pensar...", en: "Let me think...", ctx: "Buying time to respond", ex: "Qual filme voce quer ver? — Deixa eu pensar...", tip: "Way better than going silent!" },
+  ],
+  "Familia & Casa": [
+    { pt: "A gente se da muito bem", en: "We get along really well", ctx: "Talking about family relationships", ex: "Eu e minha sogra? A gente se da muito bem!", tip: "'Dar-se bem' = to get along" },
+    { pt: "Parece de familia", en: "It runs in the family", ctx: "Talking about family traits", ex: "Ela cozinha tao bem! — Parece de familia.", tip: "Great compliment for family gatherings" },
+    { pt: "Vamos almocar juntos?", en: "Shall we have lunch together?", ctx: "Family gathering invitation", ex: "Domingo a gente vai almocar juntos, ne?", tip: "Sunday lunch is sacred in Brazilian families" },
+    { pt: "Pode deixar comigo", en: "Leave it to me / I got this", ctx: "Offering to help", ex: "Quem vai buscar as criancas? — Pode deixar comigo!", tip: "Shows confidence and helpfulness" },
+    { pt: "Ta precisando de ajuda?", en: "Do you need help?", ctx: "Offering help in the kitchen etc.", ex: "Ta precisando de ajuda na cozinha?", tip: "Will win you points with the family!" },
+    { pt: "Que comida gostosa!", en: "What delicious food!", ctx: "Complimenting cooking", ex: "Nossa, que comida gostosa! Voce que fez?", tip: "ALWAYS compliment the food at a Brazilian gathering" },
+    { pt: "Senta aqui do meu lado", en: "Sit here next to me", ctx: "Being welcoming", ex: "Vem, senta aqui do meu lado!", tip: "Brazilians are very warm and physical" },
+    { pt: "Me sinto em casa", en: "I feel at home", ctx: "Expressing comfort with family", ex: "Com voces eu me sinto em casa de verdade.", tip: "Beautiful thing to say to your fiance's family" },
+  ],
+  "Dia a Dia & Rua": [
+    { pt: "Quanto custa?", en: "How much does it cost?", ctx: "Shopping/buying", ex: "Com licenca, quanto custa esse aqui?", tip: "Point at things — gestures help!" },
+    { pt: "Pode repetir, por favor?", en: "Can you repeat that, please?", ctx: "When you didn't understand", ex: "Desculpa, pode repetir? Nao entendi direito.", tip: "Way better than pretending you understood" },
+    { pt: "Tem como...?", en: "Is it possible to...?", ctx: "Asking if something is doable", ex: "Tem como trocar de mesa?", tip: "Super useful — 'Tem como + infinitive'" },
+    { pt: "To com fome / To com sede", en: "I'm hungry / I'm thirsty", ctx: "Basic needs", ex: "Vamos comer? To com muita fome!", tip: "'Estar com' = to be (temporary state)" },
+    { pt: "Vamos nessa!", en: "Let's go! / Let's do this!", ctx: "Getting moving", ex: "Todo mundo pronto? Vamos nessa!", tip: "Energetic and fun way to get going" },
+    { pt: "Da pra ir a pe?", en: "Can we walk there?", ctx: "Getting around", ex: "E longe? Da pra ir a pe ou precisa de uber?", tip: "'Da pra' = 'e possivel' in spoken Portuguese" },
+    { pt: "Me indica um lugar bom?", en: "Can you recommend a good place?", ctx: "Asking for recommendations", ex: "Me indica um lugar bom pra comer?", tip: "Cariocas love giving recommendations" },
+    { pt: "To indo embora", en: "I'm heading out / leaving", ctx: "Saying goodbye", ex: "Gente, to indo embora. Beijos!", tip: "A natural way to announce you're leaving" },
+    { pt: "Fala mais devagar, por favor", en: "Speak more slowly, please", ctx: "When people talk too fast", ex: "Desculpa, voce pode falar mais devagar?", tip: "Don't be shy about this — people appreciate the effort" },
+    { pt: "Que calor!", en: "It's so hot!", ctx: "Commenting on weather (always)", ex: "Meu Deus, que calor hoje! Vamos pra praia?", tip: "Classic Rio conversation starter" },
+  ],
+  "Girias Cariocas": [
+    { pt: "Caraca!", en: "Wow! / Damn!", ctx: "General surprise/excitement", ex: "Caraca, que vista linda!", tip: "THE Rio exclamation — use it all the time" },
+    { pt: "Valeu!", en: "Thanks! / Cheers!", ctx: "Casual thanks", ex: "Valeu, mano! Te devo essa.", tip: "Way more common than 'obrigado/a' among friends" },
+    { pt: "Beleza?", en: "All good? / Cool?", ctx: "Checking in or confirming", ex: "A gente se encontra as 8, beleza?", tip: "Can be greeting, confirmation, or question" },
+    { pt: "Ta ligado?", en: "You know what I mean?", ctx: "Checking understanding", ex: "Ele e meio folgado, ta ligado?", tip: "Very carioca — like 'you feel me?'" },
+    { pt: "Massa!", en: "Awesome! Cool!", ctx: "Expressing approval", ex: "Vamos pra praia amanha! — Massa!", tip: "More common in Rio/Nordeste" },
+    { pt: "Paia / Vacilo", en: "Lame / Bad move", ctx: "When something is disappointing", ex: "Que vacilo dele nao ter vindo!", tip: "'Vacilar' = to mess up / let someone down" },
+    { pt: "Sangue bom", en: "Good person / Cool person", ctx: "Describing someone positively", ex: "Ela e sangue bom, gente boa demais.", tip: "High compliment in Rio" },
+    { pt: "Suave / De boa", en: "Chill / Easy / No worries", ctx: "When everything is relaxed", ex: "Foi dificil? — Que nada, suave.", tip: "The essence of carioca life" },
+    { pt: "Mermao!", en: "Bro! (meu + irmao contracted)", ctx: "Very casual address", ex: "Mermao, voce nao vai acreditar!", tip: "Super carioca — contraction of 'meu irmao'" },
+    { pt: "Partiu!", en: "Let's go! / I'm down!", ctx: "Agreeing to do something", ex: "Praia? — Partiu!", tip: "Short, punchy way to say 'let's do it'" },
+  ],
+  "Sentimentos & Reacoes": [
+    { pt: "To muito feliz!", en: "I'm so happy!", ctx: "Expressing joy", ex: "To muito feliz de estar aqui com voces!", tip: "Great for family moments" },
+    { pt: "Que legal!", en: "How cool!", ctx: "Positive reaction", ex: "Ganhei uma promocao! — Que legal! Parabens!", tip: "The most versatile positive reaction" },
+    { pt: "Que pena!", en: "What a shame!", ctx: "Expressing sympathy", ex: "Nao vai dar pra ir. — Que pena!", tip: "Shows empathy in conversation" },
+    { pt: "To com preguica", en: "I'm feeling lazy", ctx: "Very Brazilian mood", ex: "Vamos sair? — Ah, to com muita preguica hoje.", tip: "Brazilians are honest about their preguica" },
+    { pt: "Me deu vontade de...", en: "I suddenly feel like...", ctx: "Spontaneous desire", ex: "Me deu vontade de comer acai!", tip: "'Dar vontade' = to get the urge" },
+    { pt: "To orgulhoso/a de voce", en: "I'm proud of you", ctx: "Showing pride in someone", ex: "Voce conseguiu! To muito orgulhosa de voce!", tip: "Powerful in family contexts" },
+    { pt: "Nao aguento mais!", en: "I can't take it anymore!", ctx: "Frustration or exhaustion", ex: "Esse transito... nao aguento mais!", tip: "'Aguentar' = to endure/bear" },
+    { pt: "Me emocionei", en: "I got emotional", ctx: "When something touches you", ex: "Que discurso lindo! Me emocionei.", tip: "Brazilians aren't afraid of feelings" },
+  ]
+};
+
+const VERBS = {
+  ser: {
+    meaning: "to be (permanent/identity)",
+    presente: ["eu sou","voce e","ele/ela e","nos somos","voces sao","eles/elas sao"],
+    preterito: ["eu fui","voce foi","ele/ela foi","nos fomos","voces foram","eles/elas foram"],
+    imperfeito: ["eu era","voce era","ele/ela era","nos eramos","voces eram","eles/elas eram"],
+    futuro: ["eu serei","voce sera","ele/ela sera","nos seremos","voces serao","eles/elas serao"],
+    subjuntivo: ["eu seja","voce seja","ele/ela seja","nos sejamos","voces sejam","eles/elas sejam"],
+    usage: [
+      "<em>Eu sou brasileira.</em> — I am Brazilian.",
+      "<em>Ela e medica.</em> — She is a doctor.",
+      "<em>Isso e muito importante.</em> — This is very important.",
+    ]
+  },
+  estar: {
+    meaning: "to be (temporary/state/location)",
+    presente: ["eu estou (to)","voce esta (ta)","ele/ela esta (ta)","nos estamos (tamos)","voces estao (tao)","eles/elas estao (tao)"],
+    preterito: ["eu estive","voce esteve","ele/ela esteve","nos estivemos","voces estiveram","eles/elas estiveram"],
+    imperfeito: ["eu estava (tava)","voce estava (tava)","ele/ela estava (tava)","nos estavamos","voces estavam","eles/elas estavam"],
+    futuro: ["eu estarei","voce estara","ele/ela estara","nos estaremos","voces estarao","eles/elas estarao"],
+    subjuntivo: ["eu esteja","voce esteja","ele/ela esteja","nos estejamos","voces estejam","eles/elas estejam"],
+    usage: [
+      "<em>Eu to cansada.</em> — I'm tired. (spoken form of 'estou')",
+      "<em>Onde voce ta?</em> — Where are you?",
+      "<em>A comida ta pronta.</em> — The food is ready.",
+    ]
+  },
+  ter: {
+    meaning: "to have",
+    presente: ["eu tenho","voce tem","ele/ela tem","nos temos","voces tem","eles/elas tem"],
+    preterito: ["eu tive","voce teve","ele/ela teve","nos tivemos","voces tiveram","eles/elas tiveram"],
+    imperfeito: ["eu tinha","voce tinha","ele/ela tinha","nos tinhamos","voces tinham","eles/elas tinham"],
+    futuro: ["eu terei","voce tera","ele/ela tera","nos teremos","voces terao","eles/elas terao"],
+    subjuntivo: ["eu tenha","voce tenha","ele/ela tenha","nos tenhamos","voces tenham","eles/elas tenham"],
+    usage: [
+      "<em>Voce tem filhos?</em> — Do you have kids?",
+      "<em>Tem que ir agora.</em> — (You) have to go now.",
+      "<em>Nao tenho certeza.</em> — I'm not sure.",
+    ]
+  },
+  ir: {
+    meaning: "to go (also used for future)",
+    presente: ["eu vou","voce vai","ele/ela vai","nos vamos","voces vao","eles/elas vao"],
+    preterito: ["eu fui","voce foi","ele/ela foi","nos fomos","voces foram","eles/elas foram"],
+    imperfeito: ["eu ia","voce ia","ele/ela ia","nos iamos","voces iam","eles/elas iam"],
+    futuro: ["eu irei","voce ira","ele/ela ira","nos iremos","voces irao","eles/elas irao"],
+    subjuntivo: ["eu va","voce va","ele/ela va","nos vamos","voces vao","eles/elas vao"],
+    usage: [
+      "<em>Vou pra praia.</em> — I'm going to the beach.",
+      "<em>A gente vai sair.</em> — We're going to go out. (ir + infinitive = future)",
+      "<em>Voce vai querer?</em> — Are you going to want some?",
+    ]
+  },
+  fazer: {
+    meaning: "to do / to make",
+    presente: ["eu faco","voce faz","ele/ela faz","nos fazemos","voces fazem","eles/elas fazem"],
+    preterito: ["eu fiz","voce fez","ele/ela fez","nos fizemos","voces fizeram","eles/elas fizeram"],
+    imperfeito: ["eu fazia","voce fazia","ele/ela fazia","nos faziamos","voces faziam","eles/elas faziam"],
+    futuro: ["eu farei","voce fara","ele/ela fara","nos faremos","voces farao","eles/elas farao"],
+    subjuntivo: ["eu faca","voce faca","ele/ela faca","nos facamos","voces facam","eles/elas facam"],
+    usage: [
+      "<em>O que voce ta fazendo?</em> — What are you doing?",
+      "<em>Faz tempo que nao vou la.</em> — It's been a while since I went there.",
+      "<em>Fiz o almoco.</em> — I made lunch.",
+    ]
+  },
+  poder: {
+    meaning: "can / to be able to",
+    presente: ["eu posso","voce pode","ele/ela pode","nos podemos","voces podem","eles/elas podem"],
+    preterito: ["eu pude","voce pode","ele/ela pode","nos pudemos","voces puderam","eles/elas puderam"],
+    imperfeito: ["eu podia","voce podia","ele/ela podia","nos podiamos","voces podiam","eles/elas podiam"],
+    futuro: ["eu poderei","voce podera","ele/ela podera","nos poderemos","voces poderao","eles/elas poderao"],
+    subjuntivo: ["eu possa","voce possa","ele/ela possa","nos possamos","voces possam","eles/elas possam"],
+    usage: [
+      "<em>Pode me ajudar?</em> — Can you help me?",
+      "<em>Nao posso ir hoje.</em> — I can't go today.",
+      "<em>Sera que pode chover?</em> — Do you think it might rain?",
+    ]
+  },
+  querer: {
+    meaning: "to want",
+    presente: ["eu quero","voce quer","ele/ela quer","nos queremos","voces querem","eles/elas querem"],
+    preterito: ["eu quis","voce quis","ele/ela quis","nos quisemos","voces quiseram","eles/elas quiseram"],
+    imperfeito: ["eu queria","voce queria","ele/ela queria","nos queriamos","voces queriam","eles/elas queriam"],
+    futuro: ["eu quererei","voce querera","ele/ela querera","nos quereremos","voces quererao","eles/elas quererao"],
+    subjuntivo: ["eu queira","voce queira","ele/ela queira","nos queiramos","voces queiram","eles/elas queiram"],
+    usage: [
+      "<em>Voce quer agua?</em> — Do you want water?",
+      "<em>Eu queria te perguntar uma coisa.</em> — I wanted to ask you something. (polite)",
+      "<em>O que voce quer fazer?</em> — What do you want to do?",
+    ]
+  },
+  falar: {
+    meaning: "to speak / to say / to talk",
+    presente: ["eu falo","voce fala","ele/ela fala","nos falamos","voces falam","eles/elas falam"],
+    preterito: ["eu falei","voce falou","ele/ela falou","nos falamos","voces falaram","eles/elas falaram"],
+    imperfeito: ["eu falava","voce falava","ele/ela falava","nos falavamos","voces falavam","eles/elas falavam"],
+    futuro: ["eu falarei","voce falara","ele/ela falara","nos falaremos","voces falarao","eles/elas falarao"],
+    subjuntivo: ["eu fale","voce fale","ele/ela fale","nos falemos","voces falem","eles/elas falem"],
+    usage: [
+      "<em>Fala serio!</em> — No way! / Are you serious!",
+      "<em>A gente falou sobre isso.</em> — We talked about that.",
+      "<em>Fala pra ele que eu to aqui.</em> — Tell him I'm here.",
+    ]
+  },
+  saber: {
+    meaning: "to know (facts/how to)",
+    presente: ["eu sei","voce sabe","ele/ela sabe","nos sabemos","voces sabem","eles/elas sabem"],
+    preterito: ["eu soube","voce soube","ele/ela soube","nos soubemos","voces souberam","eles/elas souberam"],
+    imperfeito: ["eu sabia","voce sabia","ele/ela sabia","nos sabiamos","voces sabiam","eles/elas sabiam"],
+    futuro: ["eu saberei","voce sabera","ele/ela sabera","nos saberemos","voces saberao","eles/elas saberao"],
+    subjuntivo: ["eu saiba","voce saiba","ele/ela saiba","nos saibamos","voces saibam","eles/elas saibam"],
+    usage: [
+      "<em>Voce sabe cozinhar?</em> — Do you know how to cook?",
+      "<em>Nao sei ainda.</em> — I don't know yet.",
+      "<em>Sei la!</em> — I have no idea! (very casual)",
+    ]
+  },
+  dar: {
+    meaning: "to give (incredibly versatile)",
+    presente: ["eu dou","voce da","ele/ela da","nos damos","voces dao","eles/elas dao"],
+    preterito: ["eu dei","voce deu","ele/ela deu","nos demos","voces deram","eles/elas deram"],
+    imperfeito: ["eu dava","voce dava","ele/ela dava","nos davamos","voces davam","eles/elas davam"],
+    futuro: ["eu darei","voce dara","ele/ela dara","nos daremos","voces darao","eles/elas darao"],
+    subjuntivo: ["eu de","voce de","ele/ela de","nos demos","voces deem","eles/elas deem"],
+    usage: [
+      "<em>Da pra fazer isso?</em> — Is it possible to do that?",
+      "<em>Me da um minuto.</em> — Give me a minute.",
+      "<em>Deu certo!</em> — It worked out!",
+    ]
+  },
+  ficar: {
+    meaning: "to stay / to become / to be located",
+    presente: ["eu fico","voce fica","ele/ela fica","nos ficamos","voces ficam","eles/elas ficam"],
+    preterito: ["eu fiquei","voce ficou","ele/ela ficou","nos ficamos","voces ficaram","eles/elas ficaram"],
+    imperfeito: ["eu ficava","voce ficava","ele/ela ficava","nos ficavamos","voces ficavam","eles/elas ficavam"],
+    futuro: ["eu ficarei","voce ficara","ele/ela ficara","nos ficaremos","voces ficarao","eles/elas ficarao"],
+    subjuntivo: ["eu fique","voce fique","ele/ela fique","nos fiquemos","voces fiquem","eles/elas fiquem"],
+    usage: [
+      "<em>Fica tranquila!</em> — Relax! Don't worry!",
+      "<em>Onde fica o banheiro?</em> — Where is the bathroom?",
+      "<em>Fiquei muito feliz.</em> — I was/became very happy.",
+    ]
+  },
+  ver: {
+    meaning: "to see / to watch",
+    presente: ["eu vejo","voce ve","ele/ela ve","nos vemos","voces veem","eles/elas veem"],
+    preterito: ["eu vi","voce viu","ele/ela viu","nos vimos","voces viram","eles/elas viram"],
+    imperfeito: ["eu via","voce via","ele/ela via","nos viamos","voces viam","eles/elas viam"],
+    futuro: ["eu verei","voce vera","ele/ela vera","nos veremos","voces verao","eles/elas verao"],
+    subjuntivo: ["eu veja","voce veja","ele/ela veja","nos vejamos","voces vejam","eles/elas vejam"],
+    usage: [
+      "<em>Viu so?</em> — See? (told you so!)",
+      "<em>Vamos ver.</em> — Let's see.",
+      "<em>Te vejo amanha!</em> — See you tomorrow!",
+    ]
+  },
+};
+
+const VOCAB = {
+  "Comida & Bebida 🍽️": [
+    { word: "almoço", trans: "lunch", ex: "O <strong>almoço</strong> ta pronto!" },
+    { word: "jantar", trans: "dinner", ex: "Vamos <strong>jantar</strong> fora hoje?" },
+    { word: "lanche", trans: "snack", ex: "Fiz um <strong>lanche</strong> rapidinho." },
+    { word: "sobremesa", trans: "dessert", ex: "Quer <strong>sobremesa</strong>? Tem pudim!" },
+    { word: "suco", trans: "juice", ex: "Um <strong>suco</strong> de laranja, por favor." },
+    { word: "cerveja / chopp", trans: "beer / draft beer", ex: "Vamos tomar um <strong>chopp</strong>?" },
+    { word: "cafezinho", trans: "little coffee (espresso)", ex: "Aceita um <strong>cafezinho</strong>?" },
+    { word: "conta", trans: "bill/check", ex: "A <strong>conta</strong>, por favor." },
+    { word: "gostoso/a", trans: "delicious / tasty", ex: "Esse bolo ta muito <strong>gostoso</strong>!" },
+    { word: "receita", trans: "recipe", ex: "Me passa a <strong>receita</strong>?" },
+    { word: "feijao", trans: "beans", ex: "Arroz com <strong>feijao</strong> todo dia!" },
+    { word: "coxinha", trans: "chicken croquette (classic snack)", ex: "Pede duas <strong>coxinhas</strong> pra mim!" },
+  ],
+  "Familia 👨‍👩‍👧‍👦": [
+    { word: "sogra / sogro", trans: "mother/father-in-law", ex: "Minha <strong>sogra</strong> cozinha muito bem!" },
+    { word: "cunhado/a", trans: "brother/sister-in-law", ex: "Meu <strong>cunhado</strong> e muito gente boa." },
+    { word: "noivo/a", trans: "fiance(e)", ex: "Esse e meu <strong>noivo</strong>." },
+    { word: "sobrinho/a", trans: "nephew/niece", ex: "Minha <strong>sobrinha</strong> e linda!" },
+    { word: "primo/a", trans: "cousin", ex: "Tenho muitos <strong>primos</strong> no Rio." },
+    { word: "avo / avo", trans: "grandfather / grandmother", ex: "Minha <strong>avo</strong> faz o melhor bolo." },
+    { word: "genro / nora", trans: "son/daughter-in-law", ex: "Ela e a <strong>nora</strong> da familia." },
+    { word: "padrinho / madrinha", trans: "godfather / godmother", ex: "Ele e meu <strong>padrinho</strong>." },
+  ],
+  "Corpo & Saude 💪": [
+    { word: "cabeça", trans: "head", ex: "To com dor de <strong>cabeça</strong>." },
+    { word: "remedio", trans: "medicine", ex: "Tomou o <strong>remedio</strong>?" },
+    { word: "consulta", trans: "doctor's appointment", ex: "Tenho <strong>consulta</strong> amanha." },
+    { word: "cansado/a", trans: "tired", ex: "To tao <strong>cansada</strong> hoje." },
+    { word: "dor", trans: "pain", ex: "Sinto <strong>dor</strong> nas costas." },
+    { word: "saudavel", trans: "healthy", ex: "Quero comer mais <strong>saudavel</strong>." },
+    { word: "treino", trans: "workout", ex: "Ja fez o <strong>treino</strong> hoje?" },
+    { word: "descansando", trans: "resting", ex: "To <strong>descansando</strong> um pouco." },
+  ],
+  "Emocoes ❤️": [
+    { word: "feliz / alegre", trans: "happy", ex: "To muito <strong>feliz</strong> aqui." },
+    { word: "triste", trans: "sad", ex: "Por que voce ta <strong>triste</strong>?" },
+    { word: "animado/a", trans: "excited", ex: "To super <strong>animada</strong> pra festa!" },
+    { word: "preocupado/a", trans: "worried", ex: "Nao fica <strong>preocupada</strong>." },
+    { word: "com raiva", trans: "angry", ex: "Ele ta <strong>com raiva</strong> de mim?" },
+    { word: "surpreso/a", trans: "surprised", ex: "Fiquei <strong>surpresa</strong>!" },
+    { word: "saudade", trans: "longing/missing (untranslatable)", ex: "Tenho tanta <strong>saudade</strong> do Brasil." },
+    { word: "orgulho", trans: "pride", ex: "Sinto muito <strong>orgulho</strong> de voce." },
+    { word: "vergonha", trans: "shame / embarrassment", ex: "Que <strong>vergonha</strong>! (How embarrassing!)" },
+    { word: "ansioso/a", trans: "anxious / eager", ex: "To <strong>ansiosa</strong> pro casamento!" },
+  ],
+  "Casa & Objetos 🏠": [
+    { word: "cozinha", trans: "kitchen", ex: "Vem pra <strong>cozinha</strong>!" },
+    { word: "quarto", trans: "bedroom", ex: "O <strong>quarto</strong> ta arrumado?" },
+    { word: "banheiro", trans: "bathroom", ex: "Onde e o <strong>banheiro</strong>?" },
+    { word: "chave", trans: "key", ex: "Cadê a <strong>chave</strong> de casa?" },
+    { word: "celular", trans: "phone", ex: "Meu <strong>celular</strong> ta sem bateria." },
+    { word: "geladeira", trans: "fridge", ex: "Pega na <strong>geladeira</strong>." },
+    { word: "vizinho/a", trans: "neighbor", ex: "O <strong>vizinho</strong> ta fazendo barulho." },
+    { word: "bagunca", trans: "mess", ex: "Que <strong>bagunça</strong>! Vamos arrumar." },
+  ],
+  "Rio & Cultura 🏖️": [
+    { word: "praia", trans: "beach", ex: "Vamos pra <strong>praia</strong>?" },
+    { word: "morro", trans: "hill/favela", ex: "Ele mora no <strong>morro</strong>." },
+    { word: "samba", trans: "samba (music/dance)", ex: "Adora <strong>samba</strong>? Vamos pro Lapa!" },
+    { word: "pagode", trans: "pagode (samba subgenre)", ex: "Roda de <strong>pagode</strong> no domingo." },
+    { word: "boteco", trans: "casual bar", ex: "Vamos pro <strong>boteco</strong> da esquina." },
+    { word: "caipirinha", trans: "national cocktail", ex: "Uma <strong>caipirinha</strong> bem gelada." },
+    { word: "ginga", trans: "swagger/flow (capoeira term too)", ex: "Ela tem uma <strong>ginga</strong> incrivel." },
+    { word: "malandro/a", trans: "street-smart/hustler", ex: "Ele e um <strong>malandro</strong> classico." },
+    { word: "roda", trans: "circle (capoeira/samba)", ex: "Entra na <strong>roda</strong>!" },
+    { word: "axe", trans: "good energy/vibes (from Yoruba)", ex: "Muito <strong>axé</strong> pra voce!" },
+  ],
+};
+
+const CONVERSATIONS = [
+  {
+    title: "No almoco de domingo",
+    icon: "🍽️",
+    level: "Intermediario",
+    preview: "Chegando na casa da familia para o almoco...",
+    lines: [
+      { speaker: "A", name: "Sogra", text: "Oi, querida! Que bom que voce veio! Entra, entra!", en: "Hi, dear! How nice you came! Come in, come in!" },
+      { speaker: "B", name: "Voce", text: "Oi! Obrigada pelo convite. Trouxe uma sobremesa!", en: "Hi! Thanks for the invite. I brought a dessert!" },
+      { speaker: "A", name: "Sogra", text: "Ai, que amor! Nao precisava! Fica a vontade, ta?", en: "Oh, how sweet! You didn't have to! Make yourself at home, ok?" },
+      { speaker: "B", name: "Voce", text: "A casa ta cheirando tao bem! O que voce fez?", en: "The house smells so good! What did you make?" },
+      { speaker: "A", name: "Sogra", text: "Fiz uma feijoada! E tem farofa, couve, arroz... tudo!", en: "I made feijoada! And there's farofa, collard greens, rice... everything!" },
+      { speaker: "B", name: "Voce", text: "Nossa, que maravilha! Adoro sua feijoada. Precisa de ajuda na cozinha?", en: "Wow, how wonderful! I love your feijoada. Need help in the kitchen?" },
+      { speaker: "A", name: "Sogra", text: "Nao, imagina! So senta e relaxa. Quer um suco enquanto espera?", en: "No, don't worry! Just sit and relax. Want some juice while you wait?" },
+      { speaker: "B", name: "Voce", text: "Quero sim, por favor. Suco de manga se tiver!", en: "Yes please. Mango juice if you have it!" },
+    ]
+  },
+  {
+    title: "Fazendo planos com amigos",
+    icon: "🎉",
+    level: "Intermediario",
+    preview: "Combinando de sair no fim de semana...",
+    lines: [
+      { speaker: "A", name: "Amigo", text: "E ai, bora fazer alguma coisa sabado?", en: "Hey, wanna do something Saturday?" },
+      { speaker: "B", name: "Voce", text: "Bora! O que voce ta pensando?", en: "Let's do it! What are you thinking?" },
+      { speaker: "A", name: "Amigo", text: "A galera ta querendo ir pra Lapa. Tem um pagode massa.", en: "The group wants to go to Lapa. There's a cool pagode." },
+      { speaker: "B", name: "Voce", text: "Adoro pagode! Que horas a gente se encontra?", en: "I love pagode! What time do we meet?" },
+      { speaker: "A", name: "Amigo", text: "La pras 9. Mas voce sabe como e, ne? Ninguem chega no horario.", en: "Around 9. But you know how it is, right? Nobody shows up on time." },
+      { speaker: "B", name: "Voce", text: "Haha, verdade! Entao vou chegar tipo umas 10. Quem mais vai?", en: "Haha, true! So I'll show up around 10. Who else is going?" },
+      { speaker: "A", name: "Amigo", text: "O pessoal de sempre. Ah, e leva seu noivo tambem!", en: "The usual crew. Oh, and bring your fiance too!" },
+      { speaker: "B", name: "Voce", text: "Pode deixar! Vou falar com ele. Partiu!", en: "Sure thing! I'll talk to him. Let's go!" },
+    ]
+  },
+  {
+    title: "No mercado / feira",
+    icon: "🛒",
+    level: "Basico-Intermediario",
+    preview: "Comprando frutas e verduras...",
+    lines: [
+      { speaker: "A", name: "Vendedor", text: "Bom dia, moca! O que vai ser hoje?", en: "Good morning, miss! What'll it be today?" },
+      { speaker: "B", name: "Voce", text: "Bom dia! Quero um quilo de manga e meio quilo de tomate.", en: "Good morning! I want a kilo of mango and half a kilo of tomato." },
+      { speaker: "A", name: "Vendedor", text: "Manga ta uma delicia hoje. Quer provar?", en: "The mangoes are delicious today. Want to try one?" },
+      { speaker: "B", name: "Voce", text: "Quero sim! Hmm, ta doce demais! Me da dois quilos entao.", en: "Yes! Hmm, it's so sweet! Give me two kilos then." },
+      { speaker: "A", name: "Vendedor", text: "Mais alguma coisa? To com abacaxi em promocao.", en: "Anything else? I have pineapple on sale." },
+      { speaker: "B", name: "Voce", text: "Quanto ta o abacaxi?", en: "How much is the pineapple?" },
+      { speaker: "A", name: "Vendedor", text: "Tres reais cada. Leva dois por cinco!", en: "Three reais each. Take two for five!" },
+      { speaker: "B", name: "Voce", text: "Feito! Pode colocar na sacola. Quanto ficou tudo?", en: "Deal! Put it in the bag. How much is everything?" },
+    ]
+  },
+  {
+    title: "Conhecendo alguem novo",
+    icon: "🤝",
+    level: "Intermediario",
+    preview: "Conversando numa festa...",
+    lines: [
+      { speaker: "A", name: "Pessoa", text: "Oi! Voce e amiga do Lucas, ne?", en: "Hi! You're Lucas's friend, right?" },
+      { speaker: "B", name: "Voce", text: "Isso! Na verdade, sou noiva dele. E voce?", en: "That's right! Actually, I'm his fiancee. And you?" },
+      { speaker: "A", name: "Pessoa", text: "Ah, que legal! Eu sou primo dele. De onde voce e?", en: "Oh, cool! I'm his cousin. Where are you from?" },
+      { speaker: "B", name: "Voce", text: "Sou sul-africana, mas to morando aqui no Rio faz um tempo ja.", en: "I'm South African, but I've been living here in Rio for a while now." },
+      { speaker: "A", name: "Pessoa", text: "Serio? Que massa! Seu portugues ta otimo!", en: "Really? That's awesome! Your Portuguese is great!" },
+      { speaker: "B", name: "Voce", text: "Obrigada! Ainda to aprendendo, mas amo a lingua.", en: "Thanks! I'm still learning, but I love the language." },
+      { speaker: "A", name: "Pessoa", text: "Se precisar praticar, e so me chamar! Sou gente boa.", en: "If you need to practice, just call me! I'm cool people." },
+      { speaker: "B", name: "Voce", text: "Valeu! Com certeza vou te chamar. Prazer em te conhecer!", en: "Thanks! I'll definitely hit you up. Nice to meet you!" },
+    ]
+  },
+  {
+    title: "Pedindo no restaurante",
+    icon: "🍴",
+    level: "Basico",
+    preview: "Fazendo pedido num boteco...",
+    lines: [
+      { speaker: "A", name: "Garçom", text: "Boa noite! Ja escolheram?", en: "Good evening! Have you chosen?" },
+      { speaker: "B", name: "Voce", text: "Ainda nao. O que voce recomenda?", en: "Not yet. What do you recommend?" },
+      { speaker: "A", name: "Garçom", text: "A picanha ta saindo muito hoje. E a porcao de pasteis tambem.", en: "The picanha is really popular today. And the pastel portion too." },
+      { speaker: "B", name: "Voce", text: "Entao vou querer a picanha. E pra beber, dois chopps, por favor.", en: "Then I'll have the picanha. And to drink, two draft beers please." },
+      { speaker: "A", name: "Garçom", text: "Boa escolha! Mais alguma coisa?", en: "Great choice! Anything else?" },
+      { speaker: "B", name: "Voce", text: "Por enquanto e so. Ah, tem wi-fi aqui?", en: "That's all for now. Oh, do you have wi-fi here?" },
+      { speaker: "A", name: "Garçom", text: "Tem sim! A senha ta no cardapio. Ja volto com os chopps!", en: "Yes! The password is on the menu. I'll be right back with the beers!" },
+      { speaker: "B", name: "Voce", text: "Beleza, valeu!", en: "Cool, thanks!" },
+    ]
+  },
+  {
+    title: "Falando sobre capoeira",
+    icon: "🥋",
+    level: "Intermediario-Avancado",
+    preview: "Conversando sobre capoeira com um capoeirista...",
+    lines: [
+      { speaker: "A", name: "Capoeirista", text: "Voce joga capoeira? Sua ginga e boa!", en: "You play capoeira? Your ginga is good!" },
+      { speaker: "B", name: "Voce", text: "Obrigada! Eu pratico faz uns anos, mas nunca fiz aula formal.", en: "Thanks! I've been practicing for a few years, but never took a formal class." },
+      { speaker: "A", name: "Capoeirista", text: "E Angola ou Regional?", en: "Angola or Regional?" },
+      { speaker: "B", name: "Voce", text: "Mais Angola. Gosto da parte cultural e da musica.", en: "More Angola. I like the cultural part and the music." },
+      { speaker: "A", name: "Capoeirista", text: "Que massa! Voce toca berimbau?", en: "That's awesome! Do you play berimbau?" },
+      { speaker: "B", name: "Voce", text: "Um pouquinho. Ainda to aprendendo os toques.", en: "A little. I'm still learning the rhythms." },
+      { speaker: "A", name: "Capoeirista", text: "A gente tem roda todo sabado de manha no Arpoador. Cola la!", en: "We have a roda every Saturday morning at Arpoador. Come through!" },
+      { speaker: "B", name: "Voce", text: "Serio? Vou sim! Posso levar meu noivo tambem?", en: "Really? I'll go! Can I bring my fiance too?" },
+    ]
+  }
+];
+
+const MOTIVATIONAL = [
+  { quote: "Quem nao tem coragem nao tem nada.", author: "Ditado brasileiro" },
+  { quote: "A vida e feita de momentos. Nao espere. Plante seu jardim.", author: "Clarice Lispector" },
+  { quote: "Cada dia e uma nova chance de ser melhor.", author: "Ditado popular" },
+  { quote: "O samba nao se aprende no colegio. Se aprende no terreiro.", author: "Noel Rosa" },
+  { quote: "Voce ta crescendo a cada frase que aprende!", author: "Fala Bonito" },
+  { quote: "Brasileiro nao desiste nunca!", author: "Ditado popular" },
+  { quote: "A saudade e o amor que fica.", author: "Ditado portugues" },
+];
+
+const DAILY_PHRASES = [
+  { pt: "Hoje vai ser um dia incrivel!", en: "Today is going to be an amazing day!", note: "Use 'vai ser' (ir + ser) for future in conversation" },
+  { pt: "Nao existe caminho pra felicidade. A felicidade e o caminho.", en: "There's no path to happiness. Happiness is the path.", note: "'Existe' = there exists (more philosophical than 'tem')" },
+  { pt: "A gente se vira, ne?", en: "We make it work, right?", note: "'Se virar' = to manage/figure it out — very Brazilian attitude" },
+  { pt: "Bora pra cima!", en: "Let's go for it! / Let's crush it!", note: "'Bora' = informal 'vamos embora', 'pra cima' = upward/onward" },
+  { pt: "Um passo de cada vez, mas sem parar!", en: "One step at a time, but don't stop!", note: "'De cada vez' = at a time, 'sem' = without" },
+  { pt: "Cada dia voce fala melhor!", en: "Every day you speak better!", note: "'Melhor' = better (comparative of 'bem')" },
+  { pt: "Agua mole em pedra dura, tanto bate ate que fura.", en: "Soft water on hard stone, keeps hitting until it breaks through.", note: "Famous Brazilian proverb about persistence" },
+  { pt: "Quem sabe faz ao vivo!", en: "Those who know, do it live!", note: "Brazilian saying = confidence in your abilities" },
+  { pt: "O importante e nao desistir.", en: "The important thing is not to give up.", note: "'Desistir' = to give up — used with 'de' for the thing you quit" },
+  { pt: "Vai dar tudo certo!", en: "Everything is going to work out!", note: "THE most Brazilian phrase of encouragement ever" },
+];
+
+const PRONOUNS = ["eu","voce","ele/ela","nos","voces","eles/elas"];
+const TENSES = ["presente","preterito","imperfeito","futuro","subjuntivo"];
+const TENSE_NAMES = { presente:"Presente", preterito:"Preterito Perfeito", imperfeito:"Preterito Imperfeito", futuro:"Futuro", subjuntivo:"Subjuntivo Presente" };
+
+// ============================================================
+// STATE
+// ============================================================
+
+let state = JSON.parse(localStorage.getItem('falabonito_state') || 'null') || {
+  streak: 0,
+  lastVisit: null,
+  weekDays: [false,false,false,false,false,false,false],
+  mastered: [],
+  quizCorrect: 0,
+  quizTotal: 0,
+  currentVerb: 'ser',
+  currentTense: 'presente',
+  currentPhraseCategory: Object.keys(PHRASES)[0],
+  currentVocabTheme: Object.keys(VOCAB)[0],
+};
+
+function saveState() { localStorage.setItem('falabonito_state', JSON.stringify(state)); }
+
+// ============================================================
+// STREAK
+// ============================================================
+
+function updateStreak() {
+  const today = new Date().toDateString();
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (state.lastVisit === today) return;
+  if (state.lastVisit === yesterday) { state.streak++; } else if (state.lastVisit !== today) { state.streak = 1; }
+  state.lastVisit = today;
+  const dayIndex = new Date().getDay();
+  state.weekDays[dayIndex] = true;
+  // Reset other days if new week
+  if (dayIndex === 0) state.weekDays = [true,false,false,false,false,false,false];
+  saveState();
+}
+
+function renderStreak() {
+  document.getElementById('streak-count').textContent = state.streak;
+  const dots = document.getElementById('streak-dots');
+  dots.innerHTML = '';
+  const labels = ['D','S','T','Q','Q','S','S'];
+  for (let i = 0; i < 7; i++) {
+    const d = document.createElement('div');
+    d.className = 'streak-dot' + (state.weekDays[i] ? ' done' : '');
+    d.title = labels[i];
+    dots.appendChild(d);
+  }
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+
+function switchPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach((n, i) => {
+    n.classList.toggle('active', ['home','phrases','verbs','vocab','practice'][i] === id);
+  });
+  window.scrollTo(0, 0);
+  if (id === 'practice') {
+    document.getElementById('practice-menu').style.display = 'block';
+    document.getElementById('quiz-area').classList.remove('active');
+    document.getElementById('convo-area').style.display = 'none';
+  }
+}
+
+// ============================================================
+// DAILY PHRASE
+// ============================================================
+
+function renderDailyPhrase() {
+  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(),0,0)) / 86400000);
+  const p = DAILY_PHRASES[dayOfYear % DAILY_PHRASES.length];
+  document.getElementById('daily-pt').textContent = p.pt;
+  document.getElementById('daily-en').textContent = p.en;
+  document.getElementById('daily-note').textContent = '💡 ' + p.note;
+}
+
+// ============================================================
+// PHRASES
+// ============================================================
+
+function renderPhraseCategories() {
+  const tabs = document.getElementById('phrase-tabs');
+  tabs.innerHTML = '';
+  Object.keys(PHRASES).forEach(cat => {
+    const t = document.createElement('div');
+    t.className = 'cat-tab' + (cat === state.currentPhraseCategory ? ' active' : '');
+    t.textContent = cat;
+    t.onclick = () => { state.currentPhraseCategory = cat; saveState(); renderPhraseCategories(); renderPhrases(); };
+    tabs.appendChild(t);
+  });
+}
+
+function renderPhrases() {
+  const list = document.getElementById('phrase-list');
+  list.innerHTML = '';
+  const phrases = PHRASES[state.currentPhraseCategory] || [];
+  phrases.forEach((p, idx) => {
+    const id = state.currentPhraseCategory + '_' + idx;
+    const isMastered = state.mastered.includes(id);
+    const card = document.createElement('div');
+    card.className = 'phrase-card';
+    card.innerHTML = `
+      <div class="phrase-pt">${p.pt}</div>
+      <div class="phrase-en">${p.en}</div>
+      <div class="phrase-context">📍 ${p.ctx}</div>
+      <div class="phrase-expanded" id="phrase-exp-${idx}">
+        <div class="phrase-example"><em>${p.ex}</em></div>
+        <div class="phrase-tip">💡 ${p.tip}</div>
+        <button class="mastered-btn ${isMastered ? 'is-mastered' : 'not-mastered'}" onclick="event.stopPropagation(); toggleMastered('${id}', this)">
+          ${isMastered ? '✅ Dominada!' : '☐ Marcar como dominada'}
+        </button>
+      </div>
+    `;
+    card.onclick = () => {
+      const exp = document.getElementById('phrase-exp-' + idx);
+      exp.classList.toggle('show');
+    };
+    list.appendChild(card);
+  });
+}
+
+function toggleMastered(id, btn) {
+  if (state.mastered.includes(id)) {
+    state.mastered = state.mastered.filter(m => m !== id);
+    btn.className = 'mastered-btn not-mastered';
+    btn.textContent = '☐ Marcar como dominada';
+  } else {
+    state.mastered.push(id);
+    btn.className = 'mastered-btn is-mastered';
+    btn.textContent = '✅ Dominada!';
+  }
+  saveState(); updateProgress();
+}
+
+// ============================================================
+// VERBS
+// ============================================================
+
+function renderVerbSelector() {
+  const sel = document.getElementById('verb-selector');
+  sel.innerHTML = '';
+  Object.keys(VERBS).forEach(v => {
+    const chip = document.createElement('div');
+    chip.className = 'verb-chip' + (v === state.currentVerb ? ' active' : '');
+    chip.textContent = v;
+    chip.onclick = () => { state.currentVerb = v; saveState(); renderVerbSelector(); renderConjugation(); };
+    sel.appendChild(chip);
+  });
+}
+
+function renderTenseTabs() {
+  const tabs = document.getElementById('tense-tabs');
+  tabs.innerHTML = '';
+  TENSES.forEach(t => {
+    const tab = document.createElement('div');
+    tab.className = 'tense-tab' + (t === state.currentTense ? ' active' : '');
+    tab.textContent = TENSE_NAMES[t];
+    tab.onclick = () => { state.currentTense = t; saveState(); renderTenseTabs(); renderConjugation(); };
+    tabs.appendChild(tab);
+  });
+}
+
+function renderConjugation() {
+  const display = document.getElementById('conj-display');
+  const verb = VERBS[state.currentVerb];
+  const forms = verb[state.currentTense];
+  let html = `<div class="conj-table">`;
+  forms.forEach((f, i) => {
+    const parts = f.split(' ');
+    const pronoun = PRONOUNS[i];
+    const form = parts.slice(1).join(' ');
+    html += `<div class="conj-row"><span class="conj-pronoun">${pronoun}</span><span class="conj-form">${form}</span></div>`;
+  });
+  html += `</div>`;
+  html += `<div class="verb-usage"><h3>💡 ${state.currentVerb} — ${verb.meaning}</h3>`;
+  verb.usage.forEach(u => { html += `<p>${u}</p>`; });
+  html += `</div>`;
+  display.innerHTML = html;
+}
+
+// ============================================================
+// VOCAB
+// ============================================================
+
+function renderVocabThemes() {
+  const grid = document.getElementById('vocab-themes');
+  grid.innerHTML = '';
+  Object.keys(VOCAB).forEach(theme => {
+    const parts = theme.split(' ');
+    const icon = parts.pop();
+    const name = parts.join(' ');
+    const card = document.createElement('div');
+    card.className = 'vocab-theme-card' + (theme === state.currentVocabTheme ? ' active' : '');
+    card.innerHTML = `<div class="vt-icon">${icon}</div><div class="vt-name">${name}</div><div class="vt-count">${VOCAB[theme].length} palavras</div>`;
+    card.onclick = () => { state.currentVocabTheme = theme; saveState(); renderVocabThemes(); renderVocabList(); };
+    grid.appendChild(card);
+  });
+}
+
+function renderVocabList() {
+  const list = document.getElementById('vocab-list');
+  list.innerHTML = '';
+  const words = VOCAB[state.currentVocabTheme] || [];
+  words.forEach((w, idx) => {
+    const item = document.createElement('div');
+    item.className = 'vocab-item';
+    item.innerHTML = `
+      <div class="vocab-word">${w.word}</div>
+      <div class="vocab-trans">${w.trans}</div>
+      <div class="vocab-extra" id="vocab-exp-${idx}">
+        <div class="vocab-example">${w.ex}</div>
+      </div>
+    `;
+    item.onclick = () => document.getElementById('vocab-exp-' + idx).classList.toggle('show');
+    list.appendChild(item);
+  });
+}
+
+// ============================================================
+// QUIZZES
+// ============================================================
+
+let quizState = { mode: '', questions: [], current: 0, score: 0 };
+
+function generateQuizQuestions(mode) {
+  let questions = [];
+  if (mode === 'translate') {
+    const allPhrases = [];
+    Object.values(PHRASES).forEach(cat => cat.forEach(p => allPhrases.push(p)));
+    const allVocab = [];
+    Object.values(VOCAB).forEach(cat => cat.forEach(v => allVocab.push(v)));
+    // Mix phrases and vocab
+    const shuffled = [...allPhrases].sort(() => Math.random() - 0.5).slice(0, 5);
+    const shuffledV = [...allVocab].sort(() => Math.random() - 0.5).slice(0, 5);
+    shuffled.forEach(p => {
+      const wrong = allPhrases.filter(x => x.en !== p.en).sort(() => Math.random() - 0.5).slice(0, 3).map(x => x.en);
+      questions.push({ type: 'O que significa?', prompt: p.pt, answer: p.en, options: [p.en, ...wrong].sort(() => Math.random() - 0.5) });
+    });
+    shuffledV.forEach(v => {
+      const wrong = allVocab.filter(x => x.trans !== v.trans).sort(() => Math.random() - 0.5).slice(0, 3).map(x => x.trans);
+      questions.push({ type: 'Traduza', prompt: v.word, answer: v.trans, options: [v.trans, ...wrong].sort(() => Math.random() - 0.5) });
+    });
+  } else if (mode === 'conjugate') {
+    const verbKeys = Object.keys(VERBS);
+    for (let i = 0; i < 10; i++) {
+      const vk = verbKeys[Math.floor(Math.random() * verbKeys.length)];
+      const verb = VERBS[vk];
+      const tense = TENSES[Math.floor(Math.random() * TENSES.length)];
+      const pi = Math.floor(Math.random() * 6);
+      const correctFull = verb[tense][pi];
+      const correct = correctFull.split(' ').slice(1).join(' ');
+      // Generate wrong options from other pronouns or other verbs
+      const wrongs = [];
+      for (let j = 0; j < 3; j++) {
+        const otherV = VERBS[verbKeys[Math.floor(Math.random() * verbKeys.length)]];
+        const otherT = TENSES[Math.floor(Math.random() * TENSES.length)];
+        const otherP = Math.floor(Math.random() * 6);
+        const w = otherV[otherT][otherP].split(' ').slice(1).join(' ');
+        if (w !== correct && !wrongs.includes(w)) wrongs.push(w);
+      }
+      while (wrongs.length < 3) wrongs.push(verb[TENSES[(TENSES.indexOf(tense)+1)%5]][pi].split(' ').slice(1).join(' '));
+      questions.push({
+        type: `Conjugue: ${vk} (${TENSE_NAMES[tense]})`,
+        prompt: PRONOUNS[pi] + ' ___',
+        answer: correct,
+        options: [correct, ...wrongs.slice(0,3)].sort(() => Math.random() - 0.5)
+      });
+    }
+  } else if (mode === 'fillblank') {
+    const allPhrases = [];
+    Object.values(PHRASES).forEach(cat => cat.forEach(p => allPhrases.push(p)));
+    const candidates = allPhrases.filter(p => p.pt.split(' ').length >= 3).sort(() => Math.random() - 0.5).slice(0, 10);
+    candidates.forEach(p => {
+      const words = p.pt.split(' ');
+      const removeIdx = Math.floor(Math.random() * words.length);
+      const removed = words[removeIdx];
+      if (removed.length < 2) return;
+      const blanked = words.map((w, i) => i === removeIdx ? '______' : w).join(' ');
+      questions.push({
+        type: 'Complete a frase',
+        prompt: blanked,
+        hint: p.en,
+        answer: removed.toLowerCase().replace(/[?!.,]/g, ''),
+        inputMode: true
+      });
+    });
+  }
+  return questions.sort(() => Math.random() - 0.5).slice(0, 10);
+}
+
+function startQuiz(mode) {
+  quizState = { mode, questions: generateQuizQuestions(mode), current: 0, score: 0 };
+  document.getElementById('practice-menu').style.display = 'none';
+  document.getElementById('quiz-area').classList.add('active');
+  renderQuizQuestion();
+}
+
+function renderQuizProgress() {
+  const prog = document.getElementById('quiz-progress');
+  prog.innerHTML = '';
+  quizState.questions.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'quiz-dot' + (i < quizState.current ? ' done' : i === quizState.current ? ' current' : '');
+    prog.appendChild(dot);
+  });
+}
+
+function renderQuizQuestion() {
+  if (quizState.current >= quizState.questions.length) { renderQuizResult(); return; }
+  renderQuizProgress();
+  const q = quizState.questions[quizState.current];
+  const content = document.getElementById('quiz-content');
+
+  if (q.inputMode) {
+    content.innerHTML = `
+      <div class="quiz-card">
+        <div class="quiz-type">${q.type}</div>
+        <div class="quiz-prompt">${q.prompt}</div>
+        <div class="quiz-hint">${q.hint || ''}</div>
+      </div>
+      <div class="quiz-input-area">
+        <input class="quiz-input" type="text" placeholder="Digite a palavra..." id="quiz-text-input" autocomplete="off" autocapitalize="none">
+        <button class="quiz-submit-btn" onclick="checkInputAnswer()">Verificar</button>
+      </div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <button class="quiz-next-btn" id="quiz-next" onclick="nextQuestion()">Proxima →</button>
+    `;
+    setTimeout(() => document.getElementById('quiz-text-input').focus(), 100);
+    document.getElementById('quiz-text-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkInputAnswer(); });
+  } else {
+    let optionsHTML = '';
+    q.options.forEach((opt, i) => {
+      optionsHTML += `<div class="quiz-option" onclick="checkOption(this, ${i})">${opt}</div>`;
+    });
+    content.innerHTML = `
+      <div class="quiz-card">
+        <div class="quiz-type">${q.type}</div>
+        <div class="quiz-prompt">${q.prompt}</div>
+        ${q.hint ? '<div class="quiz-hint">' + q.hint + '</div>' : ''}
+      </div>
+      <div class="quiz-options">${optionsHTML}</div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <button class="quiz-next-btn" id="quiz-next" onclick="nextQuestion()">Proxima →</button>
+    `;
+  }
+}
+
+function checkOption(el, idx) {
+  const q = quizState.questions[quizState.current];
+  const options = document.querySelectorAll('.quiz-option');
+  options.forEach(o => o.classList.add('disabled'));
+
+  if (q.options[idx] === q.answer) {
+    el.classList.add('correct');
+    quizState.score++;
+    showFeedback(true, 'Isso ai! 🎉');
+  } else {
+    el.classList.add('wrong');
+    options.forEach(o => { if (o.textContent === q.answer) o.classList.add('correct'); });
+    showFeedback(false, `A resposta certa e: ${q.answer}`);
+  }
+  document.getElementById('quiz-next').classList.add('show');
+}
+
+function checkInputAnswer() {
+  const input = document.getElementById('quiz-text-input');
+  if (!input || input.disabled) return;
+  const q = quizState.questions[quizState.current];
+  const userAnswer = input.value.trim().toLowerCase().replace(/[?!.,]/g, '');
+  input.disabled = true;
+
+  if (userAnswer === q.answer) {
+    input.style.borderColor = '#2ECC71';
+    quizState.score++;
+    showFeedback(true, 'Perfeito! 🎉');
+  } else {
+    input.style.borderColor = '#FF6B6B';
+    showFeedback(false, `A resposta certa e: "${q.answer}"`);
+  }
+  document.querySelector('.quiz-submit-btn').style.display = 'none';
+  document.getElementById('quiz-next').classList.add('show');
+}
+
+function showFeedback(correct, msg) {
+  const fb = document.getElementById('quiz-feedback');
+  fb.className = 'quiz-feedback show ' + (correct ? 'correct-fb' : 'wrong-fb');
+  fb.textContent = msg;
+}
+
+function nextQuestion() {
+  quizState.current++;
+  state.quizTotal++;
+  if (quizState.questions[quizState.current - 1]) {
+    const q = quizState.questions[quizState.current - 1];
+    const wasCorrect = (q.inputMode) ?
+      document.getElementById('quiz-text-input').value.trim().toLowerCase().replace(/[?!.,]/g, '') === q.answer :
+      document.querySelector('.quiz-option.correct')?.textContent === q.answer;
+  }
+  saveState();
+  renderQuizQuestion();
+}
+
+function renderQuizResult() {
+  const pct = Math.round((quizState.score / quizState.questions.length) * 100);
+  state.quizCorrect += quizState.score;
+  saveState(); updateProgress();
+
+  let emoji = '🎉', msg = 'Voce arrasou! Continue assim!';
+  if (pct < 50) { emoji = '💪'; msg = 'Nao desiste! Cada erro e um aprendizado!'; }
+  else if (pct < 80) { emoji = '👏'; msg = 'Muito bom! Ta quase la!'; }
+
+  document.getElementById('quiz-progress').innerHTML = '';
+  document.getElementById('quiz-content').innerHTML = `
+    <div class="quiz-result">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-title">Resultado</div>
+      <div class="result-score">${quizState.score}/${quizState.questions.length}</div>
+      <div class="result-msg">${msg}</div>
+      <button class="result-btn" onclick="startQuiz('${quizState.mode}')">Jogar de Novo 🔄</button>
+      <br><br>
+      <button class="back-btn" onclick="exitQuiz()">← Voltar ao menu</button>
+    </div>
+  `;
+}
+
+function exitQuiz() {
+  document.getElementById('practice-menu').style.display = 'block';
+  document.getElementById('quiz-area').classList.remove('active');
+}
+
+// ============================================================
+// CONVERSATIONS
+// ============================================================
+
+function showConversations() {
+  document.getElementById('practice-menu').style.display = 'none';
+  document.getElementById('convo-area').style.display = 'block';
+  renderConversations();
+}
+
+function renderConversations() {
+  const list = document.getElementById('convo-list');
+  list.innerHTML = '';
+  CONVERSATIONS.forEach((c, idx) => {
+    const card = document.createElement('div');
+    card.className = 'convo-card';
+    card.innerHTML = `
+      <div class="convo-header">
+        <div class="convo-icon">${c.icon}</div>
+        <div>
+          <div class="convo-title">${c.title}</div>
+          <div class="convo-level">${c.level}</div>
+        </div>
+      </div>
+      <div class="convo-preview">${c.preview}</div>
+      <div class="convo-dialog" id="convo-dialog-${idx}"></div>
+    `;
+    card.onclick = () => toggleConvo(idx, c);
+    list.appendChild(card);
+  });
+}
+
+function toggleConvo(idx, convo) {
+  const dialog = document.getElementById('convo-dialog-' + idx);
+  if (dialog.classList.contains('show')) { dialog.classList.remove('show'); return; }
+  // Close others
+  document.querySelectorAll('.convo-dialog').forEach(d => d.classList.remove('show'));
+
+  dialog.innerHTML = '';
+  convo.lines.forEach((line, li) => {
+    const div = document.createElement('div');
+    div.className = 'dialog-line speaker-' + line.speaker.toLowerCase();
+    div.innerHTML = `
+      <div class="dialog-speaker ${line.speaker.toLowerCase()}">${line.name}</div>
+      <div class="dialog-text">${line.text}</div>
+      <div class="dialog-translation hidden" id="trans-${idx}-${li}" onclick="event.stopPropagation(); this.classList.toggle('hidden'); this.textContent = this.classList.contains('hidden') ? '👁️ Ver traducao' : '${line.en.replace(/'/g, "\\'")}';">👁️ Ver traducao</div>
+    `;
+    dialog.appendChild(div);
+  });
+  dialog.classList.add('show');
+}
+
+function exitConvo() {
+  document.getElementById('convo-area').style.display = 'none';
+  document.getElementById('practice-menu').style.display = 'block';
+}
+
+// ============================================================
+// PROGRESS
+// ============================================================
+
+function updateProgress() {
+  const totalPhrases = Object.values(PHRASES).reduce((sum, cat) => sum + cat.length, 0);
+  const phrasesPct = totalPhrases > 0 ? Math.round((state.mastered.length / totalPhrases) * 100) : 0;
+  document.getElementById('prog-phrases').style.width = phrasesPct + '%';
+  document.getElementById('prog-phrases-text').textContent = phrasesPct + '%';
+
+  const quizPct = state.quizTotal > 0 ? Math.round((state.quizCorrect / state.quizTotal) * 100) : 0;
+  document.getElementById('prog-quiz').style.width = quizPct + '%';
+  document.getElementById('prog-quiz-text').textContent = quizPct + '%';
+}
+
+function renderMotivational() {
+  const m = MOTIVATIONAL[Math.floor(Math.random() * MOTIVATIONAL.length)];
+  document.getElementById('motiv-quote').textContent = '"' + m.quote + '"';
+  document.getElementById('motiv-author').textContent = '— ' + m.author;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+
+function init() {
+  updateStreak();
+  renderStreak();
+  renderDailyPhrase();
+  renderMotivational();
+  renderPhraseCategories();
+  renderPhrases();
+  renderVerbSelector();
+  renderTenseTabs();
+  renderConjugation();
+  renderVocabThemes();
+  renderVocabList();
+  updateProgress();
+}
+
+init();
+</script>
+</body>
+</html>
